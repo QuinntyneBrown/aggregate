@@ -1,0 +1,23 @@
+@startuml c4_component
+!theme plain
+
+title Comment Stripping - Component Diagram
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+
+package "Services Layer" {
+    [CodeAggregatorService] as aggregator
+    [CommentStripper] as stripper
+}
+
+aggregator --> stripper : strip_comments(content, ext)
+
+note right of stripper
+    Dispatches to:
+    - _strip_c_style_comments()
+    - _strip_html_comments()
+    - passthrough
+end note
+
+@enduml

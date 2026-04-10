@@ -1,0 +1,39 @@
+@startuml sequence_stripping
+!theme plain
+skinparam sequenceMessageAlign center
+
+title Whitespace Stripping - Processing Sequence
+
+participant "Caller" as caller
+participant "WhitespaceStripper" as ws
+
+caller -> ws : strip_whitespace(content)
+
+ws -> ws : _detect_line_ending(content)
+note right: "\r\n" if CRLF present,\nelse "\n"
+
+ws -> ws : normalize content to \n
+ws -> ws : split on \n
+
+loop for each line
+    ws -> ws : _trim_trailing(line)
+    note right: rstrip(" \t")\npreserve leading indent
+
+    alt line is blank
+        ws -> ws : increment blank_count
+        alt blank_count <= 2
+            ws -> ws : emit newline to buffer
+        end
+    else line is non-blank
+        alt blank_count >= 3
+            ws -> ws : remove extra newline from buffer
+        end
+        ws -> ws : reset blank_count = 0
+        ws -> ws : emit line to buffer
+    end
+end
+
+ws -> ws : rejoin with detected line ending
+ws --> caller : processed content
+
+@enduml

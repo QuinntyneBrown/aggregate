@@ -1,0 +1,17 @@
+@startuml class_diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+
+title Comment Stripping - Class Diagram
+
+class CommentStripper {
+    +{static} C_STYLE_EXTENSIONS: frozenset[str]
+    --
+    +strip_comments(content: str, file_extension: str): str
+    -_strip_c_style_comments(content: str, supports_template_literals: bool): str
+    -_strip_html_comments(content: str): str
+    -_emit_string_literal(content: str, start: int, quote_char: str, output: list[str]): int
+}
+
+@enduml

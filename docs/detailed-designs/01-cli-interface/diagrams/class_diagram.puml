@@ -1,0 +1,33 @@
+@startuml class_diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+
+title CLI Interface - Class Diagram
+
+class AggregateCommand <<dataclass, frozen>> {
+    +path: str
+    +output: str
+    +strip_comments: bool
+    +strip_whitespace: bool
+    +ignore: list[str]
+}
+
+class AggregateCommandHandler {
+    -_discovery_service: FileDiscoveryService
+    -_aggregator_service: CodeAggregatorService
+    -_logger: Logger
+    --
+    +__init__(discovery, aggregator, logger)
+    +execute(command: AggregateCommand): int
+}
+
+class "cli.py" as cli <<module>> {
+    +build_parser(): ArgumentParser
+    +validate_inputs(args: Namespace): AggregateCommand
+}
+
+cli ..> AggregateCommand : creates
+AggregateCommandHandler ..> AggregateCommand : receives
+
+@enduml

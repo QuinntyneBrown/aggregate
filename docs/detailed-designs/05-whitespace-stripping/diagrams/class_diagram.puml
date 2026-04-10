@@ -1,0 +1,14 @@
+@startuml class_diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+
+title Whitespace Stripping - Class Diagram
+
+class WhitespaceStripper {
+    +strip_whitespace(content: str): str
+    -_trim_trailing(line: str): str
+    -_detect_line_ending(content: str): str
+}
+
+@enduml

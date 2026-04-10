@@ -1,0 +1,28 @@
+@startuml sequence_html
+!theme plain
+skinparam sequenceMessageAlign center
+
+title Comment Stripping - HTML Comments
+
+participant "Caller" as caller
+participant "CommentStripper" as cs
+
+caller -> cs : _strip_html_comments(content)
+cs -> cs : i = 0, output = []
+
+loop while i < len(content)
+    alt chars at i match "<!--"
+        cs -> cs : i += 4
+        loop until "-->" found or EOF
+            cs -> cs : advance i
+        end
+        cs -> cs : i += 3 (past "-->")
+    else normal character
+        cs -> cs : append to output
+        cs -> cs : i += 1
+    end
+end
+
+cs --> caller : "".join(output)
+
+@enduml

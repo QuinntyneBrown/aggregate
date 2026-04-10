@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aggregate"
+version = "0.1.0"
+description = "Aggregate repository source code into a single file for LLM consumption"
+requires-python = ">=3.10"
+dependencies = [
+    "pathspec>=0.11",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=7.0",
+]
+
+[project.scripts]
+aggregate = "aggregate.__main__:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

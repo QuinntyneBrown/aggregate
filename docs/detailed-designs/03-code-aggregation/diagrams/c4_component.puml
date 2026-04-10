@@ -1,0 +1,28 @@
+@startuml c4_component
+!theme plain
+
+title Code Aggregation - Component Diagram
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+
+package "CLI Layer" {
+    [AggregateHandler] as handler
+}
+
+package "Services Layer" {
+    [CodeAggregatorService] as aggregator
+    [CommentStripper] as comments
+    [WhitespaceStripper] as whitespace
+}
+
+package "External" {
+    [File System] as fs
+}
+
+handler --> aggregator : calls aggregate()
+aggregator --> comments : strip(content, ext)
+aggregator --> whitespace : strip(content)
+aggregator --> fs : read source files\nwrite output file\ncreate directories
+
+@enduml

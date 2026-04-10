@@ -1,0 +1,34 @@
+@startuml sequence_error_flow
+!theme plain
+skinparam sequenceMessageAlign center
+
+title CLI - Error Handling Flow
+
+actor Developer as dev
+participant "__main__.py" as main
+participant "cli.py" as cli
+participant "Handler" as handler
+
+== Path Validation Failure ==
+
+dev -> main : python -m aggregate --path /bad
+main -> cli : validate_inputs(args)
+cli -> cli : path does not exist
+cli --> main : raise SystemExit(1)
+main -> main : sys.exit(1)
+
+== Runtime Exception ==
+
+dev -> main : python -m aggregate --path /repo
+main -> cli : validate_inputs(args)
+cli --> main : AggregateCommand
+
+main -> handler : execute(command)
+handler -> handler : exception raised
+handler -> handler : logger.error(message)
+handler -> handler : logger.debug(traceback)
+handler --> main : 1
+
+main -> main : sys.exit(1)
+
+@enduml

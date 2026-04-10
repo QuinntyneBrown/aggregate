@@ -1,0 +1,44 @@
+@startuml sequence_discovery
+!theme plain
+skinparam sequenceMessageAlign center
+
+title File Discovery - Discovery Sequence
+
+participant "Handler" as handler
+participant "FileDiscovery\nService" as fds
+participant "File System" as fs
+participant "pathspec" as ps
+
+handler -> fds : discover_files(repo_path, ignore)
+fds -> fds : resolve to absolute path
+
+fds -> fds : _build_gitignore_spec(root)
+fds -> fs : find all .gitignore files
+fs --> fds : .gitignore paths
+fds -> fds : parse patterns\nprefix with relative dirs
+fds -> ps : PathSpec.from_lines(patterns)
+ps --> fds : PathSpec
+
+fds -> fs : os.walk(root, followlinks=False)
+
+loop for each directory
+    alt dir in EXCLUDED_DIRECTORIES
+        fds -> fds : prune from dirs[]
+    else dir in additional_ignore
+        fds -> fds : prune from dirs[]
+    else symlink escaping root
+        fds -> fds : prune from dirs[]
+    end
+end
+
+loop for each file
+    fds -> fds : check extension in INCLUDED_EXTENSIONS
+    fds -> ps : spec.match_file(relative_path)
+    ps --> fds : True/False
+    note right: skip if matched
+end
+
+fds -> fds : sort results (case-insensitive)
+fds --> handler : list[str]
+
+@enduml

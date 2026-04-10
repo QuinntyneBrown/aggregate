@@ -1,0 +1,22 @@
+@startuml c4_context
+!theme plain
+
+title C4 Context Diagram - Aggregate CLI
+
+skinparam rectangle {
+    BackgroundColor<<person>> #08427B
+    FontColor<<person>> #FFFFFF
+    BackgroundColor<<system>> #1168BD
+    FontColor<<system>> #FFFFFF
+    BackgroundColor<<external>> #999999
+    FontColor<<external>> #FFFFFF
+}
+
+rectangle "Developer" <<person>> as dev
+rectangle "Aggregate CLI" <<system>> as cli
+rectangle "Repository\nFile System" <<external>> as fs
+
+dev -down-> cli : "Invokes with\n--path, --output,\noptions"
+cli -down-> fs : "Reads source files\nWrites aggregated output"
+
+@enduml

@@ -1,0 +1,21 @@
+@startuml c4_component
+!theme plain
+
+title Whitespace Stripping - Component Diagram
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+
+package "Services Layer" {
+    [CodeAggregatorService] as aggregator
+    [WhitespaceStripper] as stripper
+}
+
+aggregator --> stripper : strip_whitespace(content)
+
+note right of stripper
+    Pure string processing.
+    No external dependencies.
+end note
+
+@enduml

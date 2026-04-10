@@ -1,0 +1,51 @@
+@startuml sequence_aggregation
+!theme plain
+
+title Code Aggregation - Aggregation Sequence
+
+participant "Handler" as handler
+participant "CodeAggregatorService" as service
+participant "CommentStripper" as cs
+participant "WhitespaceStripper" as ws
+participant "File System" as fs
+
+handler -> service : aggregate(files, repo_path, output_path,\n  strip_comments, strip_whitespace)
+
+service -> fs : os.makedirs(parent, exist_ok=True)
+service -> fs : open(output_path, 'w', encoding='utf-8')
+
+loop for each file in files
+    service -> fs : open(file, 'r', encoding='utf-8')
+    fs --> service : content
+
+    opt strip_comments is True
+        service -> cs : strip(content, extension)
+        cs --> service : stripped content
+    end
+
+    opt strip_whitespace is True
+        service -> ws : strip(content)
+        ws --> service : stripped content
+    end
+
+    service -> service : compute relative_path\n(os.path.relpath + replace '\\' with '/')
+
+    alt not first file
+        service -> fs : write blank line
+    end
+
+    service -> fs : write "=== FILE: {path} ==="
+    service -> fs : write content
+    note right: Append \\n if content\ndoes not end with \\n
+    service -> fs : write "=== END FILE: {path} ==="
+
+    service -> service : accumulate line count
+end
+
+service -> fs : close output file
+service -> fs : os.path.getsize(output_path)
+fs --> service : output_size
+
+service --> handler : AggregationResult(\n  file_count, total_lines, output_size)
+
+@enduml

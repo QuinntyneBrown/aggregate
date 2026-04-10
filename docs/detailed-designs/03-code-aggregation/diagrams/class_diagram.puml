@@ -1,0 +1,35 @@
+@startuml class_diagram
+!theme plain
+
+title Code Aggregation - Class Diagram
+
+class CodeAggregatorService {
+    - _comment_stripper: CommentStripper
+    - _whitespace_stripper: WhitespaceStripper
+    - _logger: Logger
+    --
+    + __init__(comment_stripper, whitespace_stripper, logger)
+    + aggregate(files: list[str], repo_path: str, output_path: str, strip_comments: bool, strip_whitespace: bool): AggregationResult
+    + {static} _format_file_size(size_bytes: int): str
+    - _count_lines(content: str): int
+}
+
+class AggregationResult <<dataclass>> {
+    + file_count: int
+    + total_lines: int
+    + output_size: int
+}
+
+class CommentStripper <<dependency>> {
+    + strip(content: str, extension: str): str
+}
+
+class WhitespaceStripper <<dependency>> {
+    + strip(content: str): str
+}
+
+CodeAggregatorService --> CommentStripper : uses
+CodeAggregatorService --> WhitespaceStripper : uses
+CodeAggregatorService ..> AggregationResult : returns
+
+@enduml

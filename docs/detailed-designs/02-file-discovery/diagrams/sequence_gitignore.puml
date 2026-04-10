@@ -1,0 +1,27 @@
+@startuml sequence_gitignore
+!theme plain
+skinparam sequenceMessageAlign center
+
+title File Discovery - Gitignore Loading
+
+participant "FileDiscovery\nService" as fds
+participant "File System" as fs
+participant "pathspec" as ps
+
+fds -> fs : os.walk() to find .gitignore files\n(skip excluded dirs)
+fs --> fds : list of .gitignore paths
+
+loop for each .gitignore file
+    fds -> fs : read lines
+    fs --> fds : lines
+
+    fds -> fds : skip blank lines and comments (#)
+    fds -> fds : compute relative dir from root
+    fds -> fds : prefix patterns with relative dir
+    fds -> fds : collect patterns
+end
+
+fds -> ps : PathSpec.from_lines("gitwildmatch", all_patterns)
+ps --> fds : PathSpec
+
+@enduml

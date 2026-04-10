@@ -1,0 +1,26 @@
+@startuml class_diagram
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+
+title File Discovery - Class Diagram
+
+class FileDiscoveryService {
+    +{static} INCLUDED_EXTENSIONS: frozenset[str]
+    +{static} EXCLUDED_DIRECTORIES: frozenset[str]
+    -_logger: Logger
+    --
+    +__init__(logger: Logger)
+    +discover_files(repository_path: str, additional_ignore: list[str] | None): list[str]
+    -_build_gitignore_spec(root_path: str): PathSpec | None
+    -_is_symlink_escape(link_path: str, root_path: str): bool
+}
+
+class "pathspec.PathSpec" as PathSpec <<external>> {
+    +{static} from_lines(type: str, lines: Iterable[str]): PathSpec
+    +match_file(path: str): bool
+}
+
+FileDiscoveryService --> PathSpec : uses
+
+@enduml

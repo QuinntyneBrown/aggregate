@@ -1,0 +1,25 @@
+@startuml c4_container
+!theme plain
+
+title C4 Container Diagram - Aggregate CLI
+
+skinparam rectangle {
+    BackgroundColor<<person>> #08427B
+    FontColor<<person>> #FFFFFF
+    BackgroundColor<<container>> #1168BD
+    FontColor<<container>> #FFFFFF
+    BackgroundColor<<external>> #999999
+    FontColor<<external>> #FFFFFF
+}
+
+rectangle "Developer" <<person>> as dev
+
+rectangle "Aggregate CLI (Python)" <<container>> as cli {
+}
+
+rectangle "Repository\nFile System" <<external>> as fs
+
+dev -down-> cli : "python -m aggregate\n--path, --output, flags"
+cli -down-> fs : "Reads source files\nReads .gitignore\nWrites output file"
+
+@enduml

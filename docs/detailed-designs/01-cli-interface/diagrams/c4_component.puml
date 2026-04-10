@@ -1,0 +1,25 @@
+@startuml c4_component
+!theme plain
+
+title CLI Interface - Component Diagram
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+
+package "aggregate (Python package)" {
+    [__main__.py\nEntry Point] as main
+    [cli.py\nArgument Parsing\n+ Validation] as cli
+    [handler.py\nAggregateCommandHandler] as handler
+}
+
+package "Services Layer" {
+    [FileDiscoveryService] as discovery
+    [CodeAggregatorService] as aggregator
+}
+
+main --> cli : build_parser()\nvalidate_inputs()
+main --> handler : execute(command)
+handler --> discovery : discover_files()
+handler --> aggregator : aggregate()
+
+@enduml

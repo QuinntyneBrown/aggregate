@@ -1,0 +1,31 @@
+@startuml sequence_c_style
+!theme plain
+skinparam sequenceMessageAlign center
+
+title Comment Stripping - C-Style State Machine
+
+participant "Caller" as caller
+participant "CommentStripper" as cs
+
+caller -> cs : _strip_c_style_comments(content, supports_templates)
+cs -> cs : i = 0, output = []
+
+loop while i < len(content)
+    alt char is " or ' or ` (if templates)
+        cs -> cs : _emit_string_literal(content, i, quote, output)
+        note right: copies literal including\ndelimiters and escapes
+        cs -> cs : i = returned index
+    else char pair is //
+        cs -> cs : skip to end of line
+        note right: don't consume \n
+    else char pair is /*
+        cs -> cs : skip until */
+    else normal character
+        cs -> cs : append to output
+        cs -> cs : i += 1
+    end
+end
+
+cs --> caller : "".join(output)
+
+@enduml

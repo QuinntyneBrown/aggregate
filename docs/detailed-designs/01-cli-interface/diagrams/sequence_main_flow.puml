@@ -1,0 +1,33 @@
+@startuml sequence_main_flow
+!theme plain
+skinparam sequenceMessageAlign center
+
+title CLI - Main Execution Flow (Happy Path)
+
+actor Developer as dev
+participant "__main__.py" as main
+participant "cli.py" as cli
+participant "Handler" as handler
+participant "FileDiscovery\nService" as discovery
+participant "CodeAggregator\nService" as aggregator
+
+dev -> main : python -m aggregate --path /repo
+main -> cli : build_parser().parse_args()
+cli --> main : Namespace
+
+main -> cli : validate_inputs(args)
+cli --> main : AggregateCommand
+
+main -> handler : execute(command)
+handler -> discovery : discover_files(path, ignore)
+discovery --> handler : list[str] (sorted files)
+
+handler -> aggregator : aggregate(files, ...)
+aggregator --> handler : AggregationResult
+
+handler -> handler : log summary stats
+handler --> main : 0
+
+main -> main : sys.exit(0)
+
+@enduml

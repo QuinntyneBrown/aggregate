@@ -1,0 +1,26 @@
+@startuml c4_component
+!theme plain
+
+title File Discovery - Component Diagram
+
+skinparam componentStyle rectangle
+skinparam defaultTextAlignment center
+
+package "CLI Layer" {
+    [AggregateHandler] as handler
+}
+
+package "Services Layer" {
+    [FileDiscoveryService] as discovery
+}
+
+package "External" {
+    [File System] as fs
+    [pathspec Library] as pathspec
+}
+
+handler --> discovery : discover_files(path, ignore)
+discovery --> fs : os.walk()\nread .gitignore files
+discovery --> pathspec : PathSpec.from_lines()\nmatch_file()
+
+@enduml
